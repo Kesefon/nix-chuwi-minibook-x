@@ -10,7 +10,6 @@ in {
     nixos-hardware.nixosModules.chuwi-minibook-x
     ./udev-rules.nix
     ./tablet-mode-service.nix
-    ./auto-display-rotation-service.nix
   ];
 
   options.hardware.chuwi-minibook-x = {
@@ -71,69 +70,6 @@ in {
         description = "Additional arguments to pass to the tablet-mode service";
       };
     };
-    autoDisplayRotation = lib.mkOption {
-      type = lib.types.submodule {
-        options = {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = "Enable auto display rotation.";
-          };
-          commands = lib.mkOption {
-            type = lib.types.submodule {
-              options = {
-                normal = lib.mkOption {
-                  type = lib.types.str;
-                  default = ''niri msg output "DSI-1" transform normal'';
-                  description = "Shell command to run when orientation is normal.";
-                };
-                bottomUp = lib.mkOption {
-                  type = lib.types.str;
-                  default = ''niri msg output "DSI-1" transform 180'';
-                  description = "Shell command to run when orientation is bottom-up (inverted).";
-                };
-                rightUp = lib.mkOption {
-                  type = lib.types.str;
-                  default = ''niri msg output "DSI-1" transform 270'';
-                  description = "Shell command to run when orientation is right-up (rotated right).";
-                };
-                leftUp = lib.mkOption {
-                  type = lib.types.str;
-                  default = ''niri msg output "DSI-1" transform 90'';
-                  description = "Shell command to run when orientation is left-up (rotated left).";
-                };
-              };
-            };
-            default = {
-              normal = ''niri msg output "DSI-1" transform normal'';
-              bottomUp = ''niri msg output "DSI-1" transform 180'';
-              rightUp = ''niri msg output "DSI-1" transform 270'';
-              leftUp = ''niri msg output "DSI-1" transform 90'';
-            };
-            description = ''
-              Commands to execute for each detected orientation. Each value should be a shell command string.
-              Defaults match the current niri usage for DSI-1 output.
-            '';
-            example = {
-              normal = ''echo "normal"'';
-              bottomUp = ''echo "bottom-up"'';
-              rightUp = ''echo "right-up"'';
-              leftUp = ''echo "left-up"'';
-            };
-          };
-        };
-      };
-      default = {
-        enable = true;
-        commands = {
-          normal = ''niri msg output "DSI-1" transform normal'';
-          bottomUp = ''niri msg output "DSI-1" transform 180'';
-          rightUp = ''niri msg output "DSI-1" transform 270'';
-          leftUp = ''niri msg output "DSI-1" transform 90'';
-        };
-      };
-      description = "Auto display rotation configuration.";
-    };
   };
 
   config = lib.mkMerge [
@@ -146,7 +82,7 @@ in {
       ];
       boot.kernelModules = ["chuwi-ltsm-hack"];
       boot.extraModprobeConfig = ''
-        options intel-hid force_tablet_mode=Y
+        options intel-hid enable_sw_tablet_mode=1
       '';
 
       environment.systemPackages = [
