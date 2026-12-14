@@ -30,6 +30,10 @@ pkgs.stdenv.mkDerivation {
     cp chuwi-ltsm-hack.ko $out/lib/modules/${kernel.modDirVersion}/misc/
   '';
 
+  postFixup = ''
+    find $out/lib/modules -name '*.ko' -exec kmodigest {} \;
+  '';
+
   meta = with lib; {
     description = "Kernel module for Chuwi MiniBook X dual accelerometer";
     license = licenses.gpl2Only;
